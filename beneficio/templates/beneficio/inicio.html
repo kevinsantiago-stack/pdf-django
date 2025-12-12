@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Beneficios Disponibles</title>
+
+    <!-- TailwindCSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <style>
+        /* Animación suave */
+        .fade-in {
+            animation: fadeIn 1.2s ease-in-out;
+        }
+        @keyframes fadeIn {
+            0% { opacity: 0; transform: translateY(15px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+
+<body class="min-h-screen bg-cover bg-center bg-fixed flex items-center justify-center p-6"
+      style="background-image: url('https://images.unsplash.com/photo-1503264116251-35a269479413?auto=format&fit=crop&w=1500&q=80');">
+
+    <!-- Contenedor tipo glass -->
+    <div class="fade-in w-full max-w-3xl bg-white/20 backdrop-blur-xl border border-white/30 
+                shadow-2xl rounded-3xl p-10 text-white">
+
+        <h1 class="text-4xl font-bold text-center mb-8 drop-shadow-lg">
+            Beneficios Disponibles
+        </h1>
+
+        <ul class="space-y-6">
+            {% for b in beneficios %}
+                <li class="bg-white/30 backdrop-blur-lg p-6 rounded-2xl shadow-lg 
+                           hover:bg-white/40 transition duration-300 border border-white/20">
+                    <p><strong class="text-blue-200">Inicio:</strong> {{ b.fecha_inicio }}</p>
+                    <p><strong class="text-blue-200">Fin:</strong> {{ b.fecha_fin|default:"Sin fecha" }}</p>
+                    <p><strong class="text-blue-200">Activo:</strong> {{ b.activo|yesno:"Sí,No" }}</p>
+                </li>
+            {% empty %}
+                <li class="text-center italic py-4 text-gray-200">
+                    No hay beneficios registrados.
+                </li>
+            {% endfor %}
+        </ul>
+
+        <!-- BOTONES -->
+        <div class="flex justify-center gap-6 mt-10">
+
+            <button 
+                onclick="window.location.href='/api/pdf/'"
+                class="px-6 py-3 bg-blue-600/80 hover:bg-blue-700/90 text-white 
+                       font-semibold rounded-xl shadow-lg backdrop-blur-md 
+                       transition duration-300">
+                📄 Generar PDF
+            </button>
+
+            <button 
+                onclick="enviarCorreo()"
+                class="px-6 py-3 bg-green-600/80 hover:bg-green-700/90 text-white 
+                       font-semibold rounded-xl shadow-lg backdrop-blur-md 
+                       transition duration-300">
+                ✉️ Enviar correo
+            </button>
+
+        </div>
+    </div>
+
+
+    <!-- Scripts -->
+    <script>
+        function enviarCorreo() {
+            const correo = prompt("Ingresa el correo de destino:");
+            if (!correo) return alert("Debes ingresar un correo.");
+
+            const password = prompt("Ingresa la contraseña para proteger el PDF:");
+            if (!password) return alert("Debes ingresar una contraseña.");
+
+            fetch("/api/correo/", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ correo, password })
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.mensaje) {
+                    alert("Correo enviado correctamente.");
+                } else {
+                    alert("Error: " + data.error);
+                }
+            })
+            .catch(() => alert("Error enviando el correo."));
+        }
+    </script>
+
+</body>
+</html>

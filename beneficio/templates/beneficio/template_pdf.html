@@ -1,0 +1,16 @@
+<h1>Listado de Beneficios</h1>
+<table border="1" cellspacing="0" cellpadding="5">
+    <tr>
+        <th>ID</th>
+        <th>Nombre</th>
+        <th>Descripción</th>
+    </tr>
+
+    {% for b in beneficios %}
+    <tr>
+        <td>{{ b.id }}</td>
+        <td>{{ b.nombre }}</td>
+        <td>{{ b.descripcion }}</td>
+    </tr>
+    {% endfor %}
+</table>
